@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Crypto Client Intelligence — 11 June 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0C0E12;--surface:#13161C;--surface2:#1A1E27;
+    --border:#252A35;--border2:#2E3545;
+    --text:#E8EAF0;--text2:#8C93A8;--text3:#555E72;
+    --accent:#4F7CFF;--green:#2ECC8A;
+    --mono:'IBM Plex Mono',monospace;--sans:'Inter',system-ui,sans-serif;
+    --r:10px;--rs:6px;
+  }
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased}
+  .page{max-width:960px;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+
+  /* Header */
+  header{margin-bottom:2rem}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+  h1{font-size:clamp(1.5rem,4vw,2rem);font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-bottom:8px}
+  .subtitle{font-size:14px;color:var(--text2);line-height:1.6;max-width:580px}
+
+  /* Summary pills */
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1.75rem 0}
+  .pill{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;text-align:center}
+  .pill-n{font-size:22px;font-weight:600}
+  .pill-l{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-top:3px}
+
+  /* Filters */
+  .filters{display:flex;flex-direction:column;gap:8px;margin-bottom:1.5rem}
+  .filter-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .filter-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-right:4px;white-space:nowrap}
+  .fbtn{padding:5px 12px;font-size:12px;font-weight:500;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;font-family:var(--sans)}
+  .fbtn:hover{border-color:var(--border2);color:var(--text)}
+  .fbtn.active-client{background:#1E2D5A;border-color:var(--accent);color:var(--accent)}
+  .fbtn.active-cat{background:var(--surface2);border-color:var(--border2);color:var(--text)}
+
+  /* Feed */
+  .feed{display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.25rem;transition:border-color .15s;animation:fu .2s ease both}
+  .card:hover{border-color:var(--border2)}
+  @keyframes fu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .card-client{display:flex;align-items:center;gap:7px}
+  .pip{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .cname{font-family:var(--mono);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--text2)}
+  .ctag{font-size:11px;padding:2px 8px;border-radius:var(--rs);font-weight:500;white-space:nowrap}
+  .card-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.45;margin-bottom:6px}
+  .card-body{font-size:13px;color:var(--text2);line-height:1.65}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;gap:6px}
+  .card-date{font-family:var(--mono);font-size:11px;color:var(--text3)}
+  .card-rel{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:5px}
+  .rpip{width:6px;height:6px;border-radius:50%}
+
+  /* Footer */
+  footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border);font-size:12px;color:var(--text3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  /* Empty */
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem;gap:10px;border:1px dashed var(--border);border-radius:var(--r);color:var(--text3);font-size:13px;text-align:center}
+
+  @media(max-width:600px){
+    .summary{grid-template-columns:repeat(2,1fr)}
+    .page{padding:1.5rem 1rem 3rem}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header>
+    <div class="eyebrow">Acceleration Partners · Crypto Client Intelligence</div>
+    <h1>Weekly briefing — 11 June 2026</h1>
+    <p class="subtitle">Live signals across Coinbase, Kraken, Crypto.com, OKX &amp; NinjaTrader, filtered for affiliate programme relevance. Updated weekly.</p>
+  </header>
+
+  <div class="summary">
+    <div class="pill"><div class="pill-n" id="s-total">15</div><div class="pill-l">Signals</div></div>
+    <div class="pill"><div class="pill-n" id="s-high">10</div><div class="pill-l">High relevance</div></div>
+    <div class="pill"><div class="pill-n" id="s-clients">5</div><div class="pill-l">Clients</div></div>
+    <div class="pill"><div class="pill-n" id="s-cats">6</div><div class="pill-l">Categories</div></div>
+  </div>
+
+  <div class="filters">
+    <div class="filter-row" id="client-row">
+      <span class="filter-label">Client</span>
+      <button class="fbtn active-client" onclick="setC('ALL',this)">All</button>
+      <button class="fbtn" onclick="setC('Coinbase',this)">Coinbase</button>
+      <button class="fbtn" onclick="setC('Kraken',this)">Kraken</button>
+      <button class="fbtn" onclick="setC('Crypto.com',this)">Crypto.com</button>
+      <button class="fbtn" onclick="setC('OKX',this)">OKX</button>
+      <button class="fbtn" onclick="setC('NinjaTrader',this)">NinjaTrader</button>
+    </div>
+    <div class="filter-row" id="cat-row">
+      <span class="filter-label">Category</span>
+      <button class="fbtn active-cat" onclick="setT('ALL',this)">All</button>
+      <button class="fbtn" onclick="setT('News',this)">News</button>
+      <button class="fbtn" onclick="setT('Financial',this)">Financial</button>
+      <button class="fbtn" onclick="setT('Product',this)">Product</button>
+      <button class="fbtn" onclick="setT('Regulatory',this)">Regulatory</button>
+      <button class="fbtn" onclick="setT('Restructuring',this)">Restructuring</button>
+      <button class="fbtn" onclick="setT('Marketing',this)">Marketing</button>
+    </div>
+  </div>
+
+  <div class="feed" id="feed"></div>
+
+  <footer>
+    <span>Built for Acceleration Partners · Crypto client strategy 2026</span>
+    <span id="footer-sig">15 signals · 11 June 2026</span>
+  </footer>
+
+</main>
+<script>
+const CC={Coinbase:'#4F7CFF',Kraken:'#3DBF82','Crypto.com':'#E05C8A',OKX:'#F0A030',NinjaTrader:'#A080FF'};
+const CT={
+  News:{bg:'#1A2540',c:'#7AA4FF'},
+  Financial:{bg:'#0D2E1E',c:'#3DBF82'},
+  Product:{bg:'#1E1840',c:'#A080FF'},
+  Regulatory:{bg:'#2A1A10',c:'#F0944A'},
+  Restructuring:{bg:'#2A1010',c:'#E06060'},
+  Marketing:{bg:'#2A2010',c:'#E0C050'}
+};
+
+const DATA=[
+  {client:'Coinbase',cat:'Product',date:'June 2026',hi:true,
+   title:'Coinbase becomes first US exchange to offer crypto perpetual futures domestically',
+   body:'The CFTC approved Coinbase\'s plan to offer crypto perpetual futures to US customers on May 29 — a product that generated $61.7 trillion in global trading volume in 2025 and was previously only available offshore. CEO Brian Armstrong noted that millions of Americans had been using offshore platforms via VPNs due to the lack of regulated alternatives. For AP, this is a major product expansion that widens Coinbase\'s addressable audience and competitive moat — a strong argument for investing in affiliate acquisition now ahead of the growth wave this unlocks.'},
+  {client:'Coinbase',cat:'News',date:'June 2026',hi:true,
+   title:'Coinbase and Better issue first Fannie Mae-backed crypto mortgage in US',
+   body:'Coinbase partnered with Better to issue the first conventional mortgage backed by crypto assets, approved by Fannie Mae. Customers can now use Bitcoin holdings as mortgage collateral without selling — avoiding capital gains tax or margin call risk. For AP, this signals Coinbase\'s expansion into mainstream financial services beyond trading, creating new affiliate verticals around mortgage, lending and financial planning audiences that don\'t currently exist in the programme.'},
+  {client:'Coinbase',cat:'Financial',date:'June 2026',hi:false,
+   title:'Coinbase stock down 31% YTD despite recent rebound as Bitcoin sentiment improves',
+   body:'Coinbase shares are trading 31.6% below their January 2026 open and 61.5% below their 52-week high of $419.78, recovering slightly after Bitcoin reclaimed the $63,000 level in early June. The weakness reflects broader crypto market sentiment and concerns over sustained Fed rate pressure. For AP, a prolonged stock underperformance environment at Coinbase typically signals internal cost scrutiny — worth monitoring as a leading indicator for affiliate programme budget pressure in H2.'},
+  {client:'Coinbase',cat:'Product',date:'May 2026',hi:false,
+   title:'Coinbase delisting six low-volume perpetual futures contracts on June 24',
+   body:'Coinbase announced the removal of SPK-PERP, ZAMA-PERP, GUN-PERP, TURBO-PERP, MOODENG-PERP and NOM-PERP from its derivatives offering, effective June 24. This reflects ongoing curation of the derivatives catalogue as Coinbase scales its regulated futures offering. For AP, this is a minor operational signal but consistent with Coinbase\'s broader strategy of focusing on high-volume, regulated products — which narrows the affiliate content angle toward mainstream crypto and away from speculative altcoins.'},
+
+  {client:'Kraken',cat:'Marketing',date:'June 2026',hi:true,
+   title:'Kraken named Official Crypto Exchange Supporter of FIFA World Cup 2026',
+   body:'FIFA announced Kraken as the Official Crypto Exchange Supporter of the 2026 World Cup — the largest sporting event ever staged, reaching a projected cumulative audience of 6 billion people over 7 weeks across the US, Canada and Mexico. Kraken joins sponsors including Adidas, Coca-Cola and Visa, and has planned fan activations, product experiences and crypto education throughout. For AP, this is the clearest signal yet that Kraken is in aggressive customer acquisition mode — now is the time to push for expanded affiliate budgets aligned to the tournament audience window.'},
+  {client:'Kraken',cat:'Product',date:'June 2026',hi:true,
+   title:'Kraken launches tokenized IPO access and xStocks framework for retail investors',
+   body:'Kraken\'s xStocks framework will give customers the ability to participate in tokenized US-listed IPOs at the offering price — a corner of capital markets historically reserved for institutional investors. The framework launched in early June 2026. For AP, this is a significant product expansion into investment audiences beyond crypto traders, creating new affiliate content opportunities around IPO investing and tokenized equities that could attract mainstream finance publishers to the programme.'},
+  {client:'Kraken',cat:'News',date:'June 2026',hi:false,
+   title:'Kraken files for national trust bank charter in push to bring crypto to every bank',
+   body:'Kraken has filed for a US federal trust bank charter and publicly articulated its ambition to embed crypto into every bank — backed by live partnerships including Spanish bank BBVA. The strategy repositions Kraken as financial infrastructure rather than just an exchange. For AP, this long-term banking ambition shifts how Kraken may define affiliate value over time — acquisition of bank-channel customers could become a new affiliate vertical, and AP should be positioned to service that evolution.'},
+
+  {client:'Crypto.com',cat:'Restructuring',date:'March 2026',hi:true,
+   title:'Crypto.com cuts 12% of workforce in AI pivot; growth and CRM teams impacted',
+   body:'Crypto.com laid off approximately 180 employees (12% of its 1,500+ workforce) on March 19, citing AI integration as the driver. CEO Kris Marszalek stated companies that fail to pivot to AI "will fail," and that only firms pairing AI tools with top performers will succeed. This is the third round of layoffs since 2022. For AP, cuts to growth and CRM teams are a direct red flag — these are the internal stakeholders who manage and advocate for the affiliate programme. AP must proactively demonstrate efficiency and ROI now, before budget reviews remove the programme from the priority list.'},
+  {client:'Crypto.com',cat:'Regulatory',date:'March 2026',hi:true,
+   title:'Crypto.com receives conditional OCC approval to launch US national trust bank',
+   body:'Alongside its restructuring, Crypto.com received conditional approval from the OCC to establish a federally regulated crypto trust bank in the US. This positions the company for serious institutional and retail expansion in the US market despite current cost-cutting. For AP, the combination of restructuring and regulatory expansion suggests Crypto.com is rebuilding leaner for a bigger US push — AP should position itself as a critical partner for that growth phase rather than a cost to be eliminated during the restructuring.'},
+  {client:'Crypto.com',cat:'News',date:'May 2026',hi:false,
+   title:'Broader crypto industry wave of AI-linked layoffs hits Kraken and Coinbase too',
+   body:'Kraken reportedly cut approximately 150 roles in May 2026, and Coinbase announced plans to cut 14% of staff as part of an AI-native rebuild. The pattern across the crypto sector mirrors broader tech AI-led restructuring, with new crypto job postings running 80% below prior-year levels. For AP, this sector-wide cost reduction trend reinforces the need for a consistent incrementality and efficiency story across all five clients — the question for every client will be "what does AP do that AI can\'t replace?"'},
+
+  {client:'OKX',cat:'Regulatory',date:'June 2026',hi:true,
+   title:'OKX confirms MiCA authorisation ahead of July 1 EU enforcement deadline',
+   body:'OKX Europe Ltd holds a full MiCA CASP licence from the MFSA, making it one of the first global exchanges to be authorised under the EU\'s new crypto framework. From July 1, unlicensed exchanges must exit the EU market entirely per ESMA directive. OKX is actively advising EU users to migrate to MiCA-authorised platforms now. For AP, this is a major EU growth opportunity — with unlicensed competitors forced out of the market post-July 1, OKX stands to capture significant market share. Publisher recruitment and content investment in EU markets should be a near-term priority.'},
+  {client:'OKX',cat:'Product',date:'June 2026',hi:true,
+   title:'OKX launches Magnificent 7, SPY and commodity futures for EU retail traders',
+   body:'OKX rolled out expiry futures tied to the Magnificent 7 tech stocks, SPY, QQQ, gold, silver and oil on June 9 for EU retail traders through its X-Perps suite, with up to 10x leverage under MiCA compliance. The move positions OKX as a bridge between traditional investing and crypto. For AP, this product expansion significantly broadens OKX\'s target audience to include traditional equity and commodity investors — a strong argument for recruiting comparison, investment content and fintech publishers who wouldn\'t have considered OKX previously.'},
+  {client:'OKX',cat:'Financial',date:'May 2026',hi:false,
+   title:'OKX fined $500M by DOJ for AML failures including weak KYC and suspicious transactions',
+   body:'OKX was fined over $500M by the US Department of Justice for AML compliance failures including weak KYC controls and allowing billions in suspicious transactions through the platform. The fine was one of the largest crypto enforcement actions of 2025. For AP, this is a reputational risk signal to monitor — publisher partners in regulated categories (financial media, comparison sites) may become more cautious about active OKX promotion. AP should brief the AD on how to address this proactively with sensitive publishers.'},
+
+  {client:'NinjaTrader',cat:'Marketing',date:'June 2026',hi:true,
+   title:'NinjaTrader named Official Futures Trading Partner of UFC with 700M fan reach',
+   body:'NinjaTrader (a Payward/Kraken company) signed a multiyear deal with UFC on June 5, becoming the Official Futures Trading Partner with brand presence across live events, broadcasts, fight kits and the UFC Freedom 250 event at the White House on June 14. The partnership reaches 700M+ fans across 210 countries. For AP, this is the single biggest marketing spend signal from NinjaTrader to date — it confirms the brand is actively building mass-market awareness for futures trading, which should translate directly into increased affiliate acquisition budgets for new-to-futures audiences.'},
+  {client:'NinjaTrader',cat:'Product',date:'June 2026',hi:true,
+   title:'NinjaTrader branding appearing at UFC Freedom 250 White House event on June 14',
+   body:'NinjaTrader has secured Octagon branding, broadcast presence and Presenting Partner status for UFC Freedom 250 — a landmark event scheduled for June 14 at the White House grounds in Washington DC. The event is one of the most high-profile UFC cards in history. For AP, the immediate visibility of this event creates a short-term affiliate content window — NinjaTrader-focused content publishers and trading educators should be activated now ahead of and during the event to capitalise on search and social interest.'},
+  {client:'NinjaTrader',cat:'News',date:'January 2026',hi:false,
+   title:'NinjaTrader expands into EU with Netherlands and Germany retail futures launches',
+   body:'NinjaTrader launched retail futures trading in the Netherlands and Germany in January 2026, with broader EU expansion planned and a new General Manager for International operations appointed. For AP, this European launch creates an immediate affiliate programme opportunity in AP\'s home market — publisher recruitment in DE and NL should be a near-term priority, and AP\'s EU market expertise and German-market presence is a strong value-add argument when positioning the agency for expanded scope.'}
+];
+
+let aC='ALL',aT='ALL';
+
+function setC(v,el){
+  aC=v;
+  document.querySelectorAll('#client-row .fbtn').forEach(b=>b.classList.remove('active-client'));
+  el.classList.add('active-client');
+  render();
+}
+function setT(v,el){
+  aT=v;
+  document.querySelectorAll('#cat-row .fbtn').forEach(b=>b.classList.remove('active-cat'));
+  el.classList.add('active-cat');
+  render();
+}
+
+function render(){
+  let d=DATA;
+  if(aC!=='ALL') d=d.filter(r=>r.client===aC);
+  if(aT!=='ALL') d=d.filter(r=>r.cat===aT);
+  const feed=document.getElementById('feed');
+  if(!d.length){feed.innerHTML='<div class="empty"><p>No signals match the current filter.</p></div>';return;}
+  feed.innerHTML=d.map(r=>{
+    const pip=CC[r.client]||'#888';
+    const tag=CT[r.cat]||{bg:'#222',c:'#aaa'};
+    const rel=r.hi
+      ?`<span class="rpip" style="background:#2ECC8A"></span> High relevance for AP`
+      :`<span class="rpip" style="background:#2E3545"></span> General signal`;
+    return `<article class="card">
+      <div class="card-top">
+        <div class="card-client"><span class="pip" style="background:${pip}"></span><span class="cname">${r.client}</span></div>
+        <span class="ctag" style="background:${tag.bg};color:${tag.c}">${r.cat}</span>
+      </div>
+      <div class="card-title">${r.title}</div>
+      <div class="card-body">${r.body}</div>
+      <div class="card-foot">
+        <span class="card-date">${r.date}</span>
+        <span class="card-rel">${rel}</span>
+      </div>
+    </article>`;
+  }).join('');
+  document.getElementById('s-total').textContent=d.length;
+  document.getElementById('s-high').textContent=d.filter(r=>r.hi).length;
+  document.getElementById('s-clients').textContent=[...new Set(d.map(r=>r.client))].length;
+  document.getElementById('s-cats').textContent=[...new Set(d.map(r=>r.cat))].length;
+  document.getElementById('footer-sig').textContent=`${d.length} signals · 11 June 2026`;
+}
+render();
+</script>
+</body>
+</html>
