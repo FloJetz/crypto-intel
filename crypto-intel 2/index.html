@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Client Intelligence — Acceleration Partners</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & tokens ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0C0E12;
+      --surface:   #13161C;
+      --surface2:  #1A1E27;
+      --border:    #252A35;
+      --border2:   #2E3545;
+      --text:      #E8EAF0;
+      --text2:     #8C93A8;
+      --text3:     #555E72;
+      --accent:    #4F7CFF;
+      --accent-dim:#1E2D5A;
+      --green:     #2ECC8A;
+      --green-dim: #0D3020;
+      --mono:      'IBM Plex Mono', monospace;
+      --sans:      'Inter', system-ui, sans-serif;
+      --radius:    10px;
+      --radius-sm: 6px;
+    }
+
+    html { font-size: 15px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout ── */
+    .page { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+    /* ── Header ── */
+    header { margin-bottom: 2.5rem; }
+    .header-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;
+    }
+    .wordmark { display: flex; flex-direction: column; gap: 4px; }
+    .wordmark-ap {
+      font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--text3);
+    }
+    h1 {
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+      font-weight: 600; letter-spacing: -.02em; color: var(--text);
+      line-height: 1.2;
+    }
+    .header-sub {
+      font-size: 13px; color: var(--text2); margin-top: 6px; line-height: 1.6;
+    }
+    .run-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 20px; background: var(--accent); color: #fff;
+      border: none; border-radius: var(--radius-sm);
+      font-family: var(--sans); font-size: 14px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: opacity .15s, transform .1s;
+      flex-shrink: 0;
+    }
+    .run-btn:hover { opacity: .88; }
+    .run-btn:active { transform: scale(.98); }
+    .run-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .run-btn svg { flex-shrink: 0; }
+
+    .last-run {
+      font-family: var(--mono); font-size: 11px; color: var(--text3);
+      padding: 5px 10px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); white-space: nowrap;
+    }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* ── Summary bar ── */
+    .summary {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .sum-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 14px;
+    }
+    .sum-n { font-size: 22px; font-weight: 600; color: var(--text); }
+    .sum-l { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+
+    /* ── Filters ── */
+    .filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .filter-label { font-size: 11px; color: var(--text3); font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; margin-right: 4px; white-space: nowrap; }
+    .fbtn {
+      padding: 5px 12px; font-size: 12px; font-weight: 500;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--text2); cursor: pointer;
+      transition: all .15s; font-family: var(--sans);
+    }
+    .fbtn:hover { border-color: var(--border2); color: var(--text); }
+    .fbtn.on { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+    .fbtn.client-on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+    /* ── Feed ── */
+    .feed { display: flex; flex-direction: column; gap: 10px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.1rem 1.25rem;
+      transition: border-color .15s;
+      animation: fadeUp .2s ease both;
+    }
+    .card:hover { border-color: var(--border2); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .card-client { display: flex; align-items: center; gap: 7px; }
+    .client-pip { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .client-name { font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--text2); }
+    .cat-tag { font-size: 11px; padding: 2px 8px; border-radius: var(--radius-sm); font-weight: 500; white-space: nowrap; }
+
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.45; margin-bottom: 6px; }
+    .card-summary { font-size: 13px; color: var(--text2); line-height: 1.65; }
+
+    .card-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      flex-wrap: wrap; gap: 6px;
+    }
+    .card-date { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+    .card-rel { font-size: 11px; color: var(--text2); display: flex; align-items: center; gap: 5px; }
+    .rel-pip { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* ── Spinner ── */
+    .spinner-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 4rem 1rem; color: var(--text2); font-size: 14px;
+    }
+    .spinner {
+      width: 28px; height: 28px; border: 2px solid var(--border2);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-client { font-family: var(--mono); font-size: 12px; color: var(--text3); }
+
+    /* ── Empty / Error ── */
+    .empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 3.5rem 1rem; gap: 12px; border: 1px dashed var(--border);
+      border-radius: var(--radius); color: var(--text3); font-size: 13px; text-align: center;
+    }
+    .error-box {
+      padding: 1rem 1.25rem; background: #1A1010; border: 1px solid #4A2020;
+      border-radius: var(--radius); font-size: 13px; color: #E07070; line-height: 1.6;
+    }
+    .error-box strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text3); display: flex; gap: 1rem;
+      justify-content: space-between; flex-wrap: wrap;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .header-top { flex-direction: column; }
+      .run-btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header>
+      <div class="header-top">
+        <div class="wordmark">
+          <span class="wordmark-ap">Acceleration Partners</span>
+          <h1>Crypto client intelligence</h1>
+          <p class="header-sub">Weekly signals across Coinbase, Kraken, Crypto.com, OKX &amp; NinjaTrader — filtered for affiliate programme relevance.</p>
+        </div>
+        <div class="header-actions">
+          <span class="last-run" id="last-run">Not yet refreshed</span>
+          <button class="run-btn" id="run-btn" onclick="runBriefing()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh briefing
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="summary" id="summary" style="display:none">
+      <div class="sum-pill"><div class="sum-n" id="s-total">—</div><div class="sum-l">Signals</div></div>
+      <div class="sum-pill"><div class="sum-n" id="s-high">—</div><div class="sum-l">High relevance</div></div>
+      <div class="sum-pill"><div class="sum-n" id="s-clients">—</div><div class="sum-l">Clients</div></div>
+      <div class="sum-pill"><div class="sum-n" id="s-cats">—</div><div class="sum-l">Categories</div></div>
+    </div>
+
+    <div class="filters" id="filters" style="display:none">
+      <div class="filter-row">
+        <span class="filter-label">Client</span>
+        <button class="fbtn client-on" onclick="setClient('ALL',this)">All</button>
+        <button class="fbtn" onclick="setClient('Coinbase',this)">Coinbase</button>
+        <button class="fbtn" onclick="setClient('Kraken',this)">Kraken</button>
+        <button class="fbtn" onclick="setClient('Crypto.com',this)">Crypto.com</button>
+        <button class="fbtn" onclick="setClient('OKX',this)">OKX</button>
+        <button class="fbtn" onclick="setClient('NinjaTrader',this)">NinjaTrader</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Category</span>
+        <button class="fbtn on" onclick="setCat('ALL',this)">All</button>
+        <button class="fbtn" onclick="setCat('News',this)">News</button>
+        <button class="fbtn" onclick="setCat('Financial',this)">Financial</button>
+        <button class="fbtn" onclick="setCat('Product',this)">Product</button>
+        <button class="fbtn" onclick="setCat('Regulatory',this)">Regulatory</button>
+        <button class="fbtn" onclick="setCat('Restructuring',this)">Restructuring</button>
+        <button class="fbtn" onclick="setCat('Marketing',this)">Marketing</button>
+      </div>
+    </div>
+
+    <div class="feed" id="feed">
+      <div class="empty">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".4"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <p>Click <strong>Refresh briefing</strong> to pull the latest signals.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Built for Acceleration Partners · Crypto client strategy 2026</span>
+      <span id="footer-count"></span>
+    </footer>
+
+  </main>
+
+  <script>
+    const CLIENT_COLORS = {
+      Coinbase:     '#4F7CFF',
+      Kraken:       '#3DBF82',
+      'Crypto.com': '#E05C8A',
+      OKX:          '#F0A030',
+      NinjaTrader:  '#A080FF'
+    };
+    const CAT_STYLES = {
+      News:          { bg:'#1A2540', c:'#7AA4FF' },
+      Financial:     { bg:'#0D2E1E', c:'#3DBF82' },
+      Product:       { bg:'#1E1840', c:'#A080FF' },
+      Regulatory:    { bg:'#2A1A10', c:'#F0944A' },
+      Restructuring: { bg:'#2A1010', c:'#E06060' },
+      Marketing:     { bg:'#2A2010', c:'#E0C050' }
+    };
+
+    let allData = [];
+    let activeClient = 'ALL';
+    let activeCat = 'ALL';
+
+    function setClient(v, el) {
+      activeClient = v;
+      document.querySelectorAll('.filter-row:first-child .fbtn').forEach(b => b.classList.remove('client-on'));
+      el.classList.add('client-on');
+      render();
+    }
+    function setCat(v, el) {
+      activeCat = v;
+      document.querySelectorAll('.filter-row:last-child .fbtn').forEach(b => b.classList.remove('on'));
+      el.classList.add('on');
+      render();
+    }
+
+    function render() {
+      let d = allData;
+      if (activeClient !== 'ALL') d = d.filter(r => r.client === activeClient);
+      if (activeCat !== 'ALL') d = d.filter(r => r.category === activeCat);
+
+      const feed = document.getElementById('feed');
+      if (!d.length) {
+        feed.innerHTML = '<div class="empty"><p>No signals match the current filter.</p></div>';
+      } else {
+        feed.innerHTML = d.map(cardHTML).join('');
+      }
+
+      document.getElementById('s-total').textContent   = d.length;
+      document.getElementById('s-high').textContent    = d.filter(r => r.high_relevance).length;
+      document.getElementById('s-clients').textContent = [...new Set(d.map(r => r.client))].length;
+      document.getElementById('s-cats').textContent    = [...new Set(d.map(r => r.category))].length;
+      document.getElementById('footer-count').textContent = `${d.length} signal${d.length !== 1 ? 's' : ''} shown`;
+    }
+
+    function cardHTML(r) {
+      const pip = CLIENT_COLORS[r.client] || '#888';
+      const tag = CAT_STYLES[r.category] || { bg:'#222', c:'#aaa' };
+      const rel = r.high_relevance
+        ? `<span class="rel-pip" style="background:#2ECC8A"></span> High relevance for AP`
+        : `<span class="rel-pip" style="background:#333"></span> General signal`;
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="card-client">
+              <span class="client-pip" style="background:${pip}"></span>
+              <span class="client-name">${r.client}</span>
+            </div>
+            <span class="cat-tag" style="background:${tag.bg};color:${tag.c}">${r.category}</span>
+          </div>
+          <div class="card-title">${r.headline}</div>
+          <div class="card-summary">${r.summary}</div>
+          <div class="card-foot">
+            <span class="card-date">${r.date || ''}</span>
+            <span class="card-rel">${rel}</span>
+          </div>
+        </article>`;
+    }
+
+    async function runBriefing() {
+      const btn  = document.getElementById('run-btn');
+      const feed = document.getElementById('feed');
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner" style="width:14px;height:14px;border-width:2px"></div> Searching…`;
+
+      document.getElementById('summary').style.display = 'none';
+      document.getElementById('filters').style.display = 'none';
+
+      feed.innerHTML = `
+        <div class="spinner-wrap">
+          <div class="spinner"></div>
+          <div>Searching for latest signals across all five clients…</div>
+          <div class="spinner-client">This usually takes 20–30 seconds</div>
+        </div>`;
+
+      try {
+        const resp = await fetch('/.netlify/functions/search', { method: 'POST' });
+        const data = await resp.json();
+
+        if (data.error) throw new Error(data.error);
+
+        allData = data.signals;
+        activeClient = 'ALL';
+        activeCat = 'ALL';
+
+        document.querySelectorAll('.filter-row:first-child .fbtn').forEach((b,i) => b.classList.toggle('client-on', i===0));
+        document.querySelectorAll('.filter-row:last-child .fbtn').forEach((b,i) => b.classList.toggle('on', i===0));
+
+        document.getElementById('summary').style.display = 'grid';
+        document.getElementById('filters').style.display = 'flex';
+
+        const now = new Date();
+        document.getElementById('last-run').textContent =
+          `Refreshed ${now.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})} ${now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`;
+
+        render();
+
+      } catch(e) {
+        feed.innerHTML = `
+          <div class="error-box">
+            <strong>Refresh failed</strong>
+            ${e.message}<br><br>
+            Check that <code>ANTHROPIC_API_KEY</code> is set in your Netlify environment variables, then try again.
+          </div>`;
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Refresh briefing`;
+    }
+  </script>
+</body>
+</html>
